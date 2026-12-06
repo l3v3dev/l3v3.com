@@ -11,10 +11,11 @@
       const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
       return {
         shuffleCards: saved.shuffleCards === true,
-        showGameIcons: saved.showGameIcons !== false
+        showGameIcons: saved.showGameIcons !== false,
+        randomTheme: saved.randomTheme === true
       };
     } catch (error) {
-      return { shuffleCards: false, showGameIcons: true };
+      return { shuffleCards: false, showGameIcons: true, randomTheme: false };
     }
   }
 
@@ -57,7 +58,7 @@
       const tagline = document.createElement("span");
       tagline.className = "game-tagline";
       tagline.textContent = game.tagline;
-      title.append(document.createTextNode(" "), tagline);
+      title.append(document.createElement("br"), tagline);
     }
 
     link.append(icon, title);
