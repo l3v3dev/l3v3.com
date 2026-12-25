@@ -89,30 +89,33 @@
     return Number.isFinite(configuredLimit) && configuredLimit >= 0 ? Math.floor(configuredLimit) : 7;
   }
 
-  function createMoreCard() {
+  function createMoreCard(isLandingPage) {
     const card = document.createElement("div");
     card.className = "game-card";
     card.dataset.category = "All";
     const link = document.createElement("a");
     link.className = "game";
     link.id = "more-link";
-    link.href = `oauth/index.html${versionTag ? `?v=${encodeURIComponent(versionTag)}` : ""}`;
+    link.href = `${isLandingPage ? "index.html" : "oauth/index.html"}${versionTag ? `?v=${encodeURIComponent(versionTag)}` : ""}`;
     const label = document.createElement("span");
     label.className = "more-label";
     const title = document.createElement("span");
     title.className = "game-name";
-    title.textContent = "More";
+    title.textContent = isLandingPage ? "Back to landing page" : "More";
     const arrow = document.createElement("span");
     arrow.className = "arrow";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = " »";
     label.append(title, arrow);
-    const infoButton = document.createElement("button");
-    infoButton.className = "info-button";
-    infoButton.type = "button";
-    infoButton.setAttribute("aria-label", "More information");
-    infoButton.textContent = "i";
-    link.append(label, infoButton);
+    link.append(label);
+    if (!isLandingPage) {
+      const infoButton = document.createElement("button");
+      infoButton.className = "info-button";
+      infoButton.type = "button";
+      infoButton.setAttribute("aria-label", "More information");
+      infoButton.textContent = "i";
+      link.append(infoButton);
+    }
     card.append(link);
     return card;
   }
@@ -127,9 +130,10 @@
       const container = document.getElementById("games");
       if (!container) return false;
       const page = document.body.dataset.gameCatalogPage;
-      const pathPrefix = page === "more" ? "../" : "";
+      const pathPrefix = "";
       const activeGames = catalog.games.filter(function(game) { return game.group === "active"; });
       const featuredLimit = getFeaturedLimit(catalog);
+      const hiddenFromCatalog = new Set(["rush-hour", "wylwyl"]);
       let currentGames;
 
       function renderCatalog(event) {
@@ -139,9 +143,11 @@
         if (!currentGames || event && event.detail && event.detail.setting === "shuffleCards") {
           const pageGames = page === "home"
             ? activeGames.slice(0, featuredLimit)
-            : activeGames.slice(featuredLimit).concat(catalog.games.filter(function(game) {
+            : activeGames.concat(catalog.games.filter(function(game) {
               return game.group === "upcoming";
-            }));
+            })).filter(function(game) {
+              return !hiddenFromCatalog.has(game.id);
+            });
           currentGames = preferences.shuffleCards ? shuffleGames(pageGames) : pageGames;
         }
 
@@ -149,10 +155,10 @@
           const cards = currentGames.map(function(game) {
             return createCard(game, pathPrefix);
           });
-          container.replaceChildren.apply(container, cards.concat(createMoreCard()));
+          container.replaceChildren.apply(container, cards.concat(createMoreCard(false)));
         } else if (page === "more") {
           const cards = currentGames.map(function(game) { return createCard(game, pathPrefix); });
-          container.replaceChildren.apply(container, cards);
+          container.replaceChildren.apply(container, cards.concat(createMoreCard(true)));
         }
       }
 

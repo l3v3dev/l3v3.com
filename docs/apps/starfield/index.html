@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>starfield</title>
+<script>if (window.self !== window.top) document.documentElement.dataset.embedded = '';</script>
+<style>
+  :root { --ink:#e9e6f2; --dim:#9a97ad; --line:rgba(190,185,230,.22); --glass:rgba(8,8,18,.66); --accent:#9fd0ff; }
+  html { background:#000; }
+  body { margin:0; color:var(--ink); font:16px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; min-height:100vh; }
+  main { max-width:42rem; padding:10vh 1.5rem 8rem; }
+  h1 { font-weight:400; font-size:clamp(2.6rem,8vw,5rem); letter-spacing:-.02em; line-height:1; margin:0 0 1.2rem; }
+  p.lede { font-size:1.2rem; color:var(--dim); max-width:34rem; margin:0 0 1.6rem; }
+  pre, code { font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  pre { background:var(--glass); border:1px solid var(--line); border-radius:6px; padding:1rem 1.1rem; overflow:auto; max-height:40vh; backdrop-filter:blur(6px); }
+  .row { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.1rem 0; }
+  button { font:inherit; font-size:.88rem; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:999px; padding:.4rem .9rem; cursor:pointer; backdrop-filter:blur(6px); }
+  button:hover { border-color:var(--accent); } button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #panel { position:fixed; right:1rem; bottom:1rem; width:min(20rem,calc(100vw - 2rem)); max-height:78vh; overflow:auto; background:var(--glass); border:1px solid var(--line); border-radius:10px; padding:.8rem 1rem; backdrop-filter:blur(10px); font-size:.85rem; }
+  #panel > summary { cursor:pointer; font-size:1rem; padding-right:8rem; }
+  #panel > .panel-actions { position:absolute; top:.55rem; right:.8rem; display:flex; gap:.3rem; }
+  .panel-actions button { padding:.25rem .55rem; font-size:.78rem; }
+  details.g { border-top:1px solid var(--line); margin-top:.6rem; padding-top:.5rem; }
+  details.g > summary { cursor:pointer; color:var(--dim); }
+  #saveStatus { margin:.3rem 0; color:var(--dim); }
+  #saveStatus a { color:var(--accent); }
+  label { display:grid; grid-template-columns:7.4rem 1fr 2.6rem; align-items:center; gap:.5rem; margin:.3rem 0; }
+  label output { text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); } input[type=checkbox] { accent-color:var(--accent); justify-self:start; }
+  input[type=text], select { width:100%; box-sizing:border-box; background:#0b0b16; color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.2rem .4rem; font:inherit; grid-column:span 2; }
+  #motionOverrideControl, #newSkyEveryVisitControl { display:flex; align-items:center; gap:.45rem; }
+  #motionOverrideControl input, #newSkyEveryVisitControl input { margin:0; }
+  #motionOverrideControl[hidden] { display:none; }
+  input[type=color] { width:100%; height:1.6rem; padding:0; border:1px solid var(--line); background:none; }
+  .wide { grid-template-columns:7.4rem 1fr 1fr; }
+  html[data-embedded], html[data-embedded] body { height:100%; min-height:0; overflow:hidden; }
+  html[data-embedded] main { display:none; }
+  html[data-embedded] #panel { position:relative; right:auto; bottom:auto; width:100%; height:100%; max-height:none; min-width:0; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; border:0; border-radius:0; }
+  html[data-embedded] #panel > summary { display:none; }
+  html[data-embedded] #panel > .panel-actions { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <pre id="code" style="display: none;"></pre>
+</main>
+
+<details id="panel" open>
+  <summary>Sky controls</summary>
+  <div class="panel-actions">
+    <button id="btnApplyBackground">Apply</button>
+    <button id="btnSaveBackground">Save</button>
+    <button id="btnClearSavedBackground" aria-label="Reset settings and clear saved background" title="Reset settings and clear saved background">Reset &amp; clear</button>
+  </div>
+  <p id="saveStatus" role="status" aria-live="polite" hidden></p>
+
+  <details class="g"><summary>Presets and actions</summary>
+    <label>Preset <select id="presetSelect"><option value="">Choose a preset</option></select></label>
+    <div class="row">
+      <button id="btnComet">Launch a comet</button>
+      <button id="btnMeteor">Shoot a meteor</button>
+      <button id="btnSeed">New sky</button>
+    </div>
+    <label id="motionOverrideControl" hidden>Enable Animation <input type="checkbox" id="btnMotionOverride"></label>
+  </details>
+
+  <details class="g"><summary>Sky and stars</summary>
+    <label>Seed <input type="text" id="seed" value="andromeda"></label>
+    <label id="newSkyEveryVisitControl">New sky every visit <input type="checkbox" id="newSkyEveryVisit" checked></label>
+    <label>Star density <input type="range" data-k="c3RhcnMuZGVuc2l0eQ==" min="0" max="4000" step="10"><output></output></label>
+    <label>Faint bias <input type="range" data-k="c3RhcnMuYmlhcw==" min="1" max="5" step=".1"><output></output></label>
+    <label>Star size <input type="range" data-k="c3RhcnMuc2l6ZQ==" min=".5" max="2.5" step=".1"><output></output></label>
+    <label>Star colours <select data-k="c3RhcnMuY29sb3Jz"><option>natural</option><option>white</option><option>warm</option><option>cool</option></select></label>
+    <label>Milky Way <input type="checkbox" data-k="bWlsa3lXYXkuZW5hYmxlZA=="><span></span></label>
+    <label>Twinkle <input type="checkbox" data-k="c3RhcnMudHdpbmtsZS5lbmFibGVk"><span></span></label>
+    <label>Twinkle amount <input type="range" data-k="c3RhcnMudHdpbmtsZS5hbW91bnQ=" min="0" max="1" step=".05"><output></output></label>
+    <label>Twinkle speed <input type="range" data-k="c3RhcnMudHdpbmtsZS5zcGVlZA==" min=".2" max="3" step=".1"><output></output></label>
+  </details>
+
+  <details class="g"><summary>Nebulae</summary>
+    <label>Count <input type="range" data-k="bmVidWxhZS5jb3VudA==" min="0" max="8" step="1"><output></output></label>
+    <label>Scale <input type="range" data-k="bmVidWxhZS5zY2FsZQ==" min=".5" max="2" step=".1"><output></output></label>
+    <label>Brightness <input type="range" data-k="bmVidWxhZS5pbnRlbnNpdHk=" min=".3" max="2" step=".1"><output></output></label>
+    <label>Opacity <input type="range" data-k="bmVidWxhZS5vcGFjaXR5" min=".2" max="1.5" step=".05"><output></output></label>
+    <label>Dust lanes <input type="range" data-k="bmVidWxhZS5kdXN0" min="0" max="1" step=".05"><output></output></label>
+    <label>Hue shift <input type="range" data-k="bmVidWxhZS5odWU=" min="-180" max="180" step="5"><output></output></label>
+    <label>Saturation <input type="range" data-k="bmVidWxhZS5zYXR1cmF0aW9u" min="0" max="2" step=".1"><output></output></label>
+    <label class="wide">Tint A / B <input type="color" id="tintA" value="#ff3a7a"><input type="color" id="tintB" value="#3a7aff"></label>
+    <div class="row" style="margin:.3rem 0"><button id="btnTint">Apply tint</button><button id="btnNatural">Natural colours</button></div>
+  </details>
+
+  <details class="g"><summary>Galaxies</summary>
+    <label>Count <input type="range" data-k="Z2FsYXhpZXMuY291bnQ=" min="0" max="8" step="1"><output></output></label>
+    <label>Type <select data-k="Z2FsYXhpZXMudHlwZXM="><option>mixed</option><option>spiral</option><option>barred</option><option>elliptical</option><option>irregular</option></select></label>
+    <label>Size <input type="range" data-k="Z2FsYXhpZXMuc2NhbGU=" min=".4" max="2" step=".1"><output></output></label>
+    <label>Min tilt <input type="range" data-k="Z2FsYXhpZXMudGlsdC4w" min="0" max="85" step="5"><output></output></label>
+    <label>Max tilt <input type="range" data-k="Z2FsYXhpZXMudGlsdC4x" min="0" max="88" step="1"><output></output></label>
+    <label>Max arms <input type="range" data-k="Z2FsYXhpZXMuYXJtcy4x" min="2" max="6" step="1"><output></output></label>
+    <label>Arm contrast <input type="range" data-k="Z2FsYXhpZXMuY29udHJhc3Q=" min="1" max="6" step=".2"><output></output></label>
+    <label>Dust <input type="range" data-k="Z2FsYXhpZXMuZHVzdA==" min="0" max="1" step=".05"><output></output></label>
+    <label>Star forming <input type="range" data-k="Z2FsYXhpZXMuaGlp" min="0" max="2" step=".1"><output></output></label>
+    <label>Brightness <input type="range" data-k="Z2FsYXhpZXMuYnJpZ2h0bmVzcw==" min=".4" max="2" step=".1"><output></output></label>
+    <label>Deep field <input type="range" data-k="Z2FsYXhpZXMuZGlzdGFudA==" min="0" max="200" step="5"><output></output></label>
+  </details>
+
+  <details class="g"><summary>Solar system</summary>
+    <label>Show <input type="checkbox" data-k="c29sYXJTeXN0ZW0uZW5hYmxlZA=="><span></span></label>
+    <label>Orbit lines <input type="checkbox" data-k="c29sYXJTeXN0ZW0ub3JiaXRzLnZpc2libGU="><span></span></label>
+    <label>Markers <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy52aXNpYmxl"><span></span></label>
+    <label>Marker labels <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy5sYWJlbHM="><span></span></label>
+    <label>Orbit ticks <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy50aWNrcw=="><span></span></label>
+    <label>Planets <input type="range" data-k="c29sYXJTeXN0ZW0ucGxhbmV0cw==" min="1" max="8" step="1"><output></output></label>
+    <label>Trails <input type="range" data-k="c29sYXJTeXN0ZW0ub3JiaXRzLnRyYWls" min="0" max=".5" step=".02"><output></output></label>
+    <label>Speed <input type="range" data-k="c29sYXJTeXN0ZW0uc3BlZWQ=" min="0" max="6" step=".1"><output></output></label>
+    <label>Tilt <input type="range" data-k="c29sYXJTeXN0ZW0udGlsdA==" min="0" max="85" step="1"><output></output></label>
+    <label>Rotation <input type="range" data-k="c29sYXJTeXN0ZW0ucm90YXRpb24=" min="-90" max="90" step="1"><output></output></label>
+    <label>Scale <input type="range" data-k="c29sYXJTeXN0ZW0uc2NhbGU=" min=".4" max="1.5" step=".05"><output></output></label>
+    <label>Position X <input type="range" data-k="c29sYXJTeXN0ZW0ueA==" min="0" max="1" step=".01"><output></output></label>
+    <label>Position Y <input type="range" data-k="c29sYXJTeXN0ZW0ueQ==" min="0" max="1" step=".01"><output></output></label>
+    <label>Asteroid belt <input type="checkbox" data-k="c29sYXJTeXN0ZW0uYmVsdC5lbmFibGVk"><span></span></label>
+  </details>
+
+  <details class="g"><summary>Comets and meteors</summary>
+    <label>Comets at once <input type="range" data-k="Y29tZXRzLmNvdW50" min="0" max="5" step="1"><output></output></label>
+    <label>Min duration (s) <input type="range" data-k="Y29tZXRzLmR1cmF0aW9uLjA=" min="1" max="20" step="1" data-scale="1000"><output></output></label>
+    <label>Max duration (s) <input type="range" data-k="Y29tZXRzLmR1cmF0aW9uLjE=" min="2" max="30" step="1" data-scale="1000"><output></output></label>
+    <label>Gap (s) <input type="range" data-k="Y29tZXRzLmludGVydmFsLjA=" min="1" max="30" step="1" data-scale="1000"><output></output></label>
+    <label>Meteors at once <input type="range" data-k="bWV0ZW9ycy5jb3VudA==" min="0" max="10" step="1"><output></output></label>
+    <label>Meteor gap (s) <input type="range" data-k="bWV0ZW9ycy5pbnRlcnZhbC4w" min=".3" max="10" step=".1" data-scale="1000"><output></output></label>
+  </details>
+</details>
+
+<script src="starfield.min.js"></script>
+<script>
+  const backgroundStorageKey = 'l3v3.starfield.background.v1';
+  const seed = document.getElementById('seed');
+  const newSkyEveryVisitInput = document.getElementById('newSkyEveryVisit');
+  let newSkyEveryVisit = true, savedOptions = null;
+  try {
+    const savedBackground = localStorage.getItem(backgroundStorageKey);
+    if (savedBackground) {
+      const savedSettings = JSON.parse(savedBackground);
+      if (!savedSettings || typeof savedSettings !== 'object' || Array.isArray(savedSettings)) {
+        throw new TypeError('Saved Starfield settings must be an object.');
+      }
+      if (typeof savedSettings.newSkyEveryVisit === 'boolean') newSkyEveryVisit = savedSettings.newSkyEveryVisit;
+      savedOptions = Object.prototype.hasOwnProperty.call(savedSettings, 'options') ? savedSettings.options : savedSettings;
+      if (!savedOptions || typeof savedOptions !== 'object' || Array.isArray(savedOptions)) {
+        throw new TypeError('Saved Starfield options must be an object.');
+      }
+    }
+  } catch (error) {
+    console.error('Unable to load saved Starfield settings.', error);
+    newSkyEveryVisit = true;
+    savedOptions = null;
+  }
+  newSkyEveryVisitInput.checked = newSkyEveryVisit;
+  const initialSeed = !newSkyEveryVisit && savedOptions && savedOptions.seed != null ? String(savedOptions.seed) : String(Date.now());
+  seed.value = initialSeed;
+  let sf = Starfield.create(savedOptions ? { ...savedOptions, seed: initialSeed } : { seed: initialSeed });
+  const DEF = Starfield.defaults;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motionOverride = document.getElementById('btnMotionOverride');
+  const motionOverrideControl = document.getElementById('motionOverrideControl');
+  const presetSelect = document.getElementById('presetSelect');
+  const pathFor = input => atob(input.dataset.k);
+  const get = (o, p) => p.split('.').reduce((a, k) => a && a[k], o);
+  const nest = (p, v) => { const root = {}; let o = root; p.split('.').forEach((k, i, a) => { if (i === a.length - 1) o[k] = v; else o = o[k] = {}; }); return root; };
+  const mergePatch = (target, patch) => {
+    Object.keys(patch).forEach(k => {
+      const value = patch[k];
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        const current = target[k] && typeof target[k] === 'object' && !Array.isArray(target[k]) ? target[k] : {};
+        target[k] = mergePatch(current, value);
+      } else target[k] = value;
+    });
+    return target;
+  };
+  const SEL = {
+    'galaxies.types': { mixed: DEF.galaxies.types, spiral: ['spiral'], barred: ['barred'], elliptical: ['elliptical'], irregular: ['irregular'] },
+    'stars.colors': { natural: null, white: ['#ffffff'], warm: ['#ffd9a8', '#ffb070', '#fff1d6'], cool: ['#9fc2ff', '#cfe0ff', '#ffffff'] }
+  };
+  const inputs = [...document.querySelectorAll('[data-k]')], codeEl = document.getElementById('code');
+  const diff = (a, b) => { if (a && typeof a === 'object' && !Array.isArray(a)) { const o = {}; for (const k in a) { const d = diff(a[k], b ? b[k] : undefined); if (d !== undefined) o[k] = d; } return Object.keys(o).length ? o : undefined; } return JSON.stringify(a) === JSON.stringify(b) ? undefined : a; };
+  const out = i => i.nextElementSibling && i.nextElementSibling.tagName === 'OUTPUT' ? i.nextElementSibling : null;
+
+  function sync() {
+    const opts = sf.options();
+    inputs.forEach(i => {
+      const path = pathFor(i);
+      let v = get(opts, path);
+      if (i.tagName === 'SELECT') { const m = SEL[path]; i.value = Object.keys(m).find(k => JSON.stringify(m[k]) === JSON.stringify(v)) || Object.keys(m)[0]; return; }
+      if (v === 'all') v = 8;
+      const s = +i.dataset.scale || 1;
+      if (i.type === 'checkbox') i.checked = !!v; else i.value = v / s;
+      const o = out(i); if (o) o.textContent = +(v / s).toFixed(2);
+    });
+    const d = diff(opts, DEF) || {};
+    const json = JSON.stringify(d, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, x) => '[' + x.replace(/\s*\n\s*/g, ' ') + ']');
+    codeEl.textContent = '<script src="starfield.min.js"><\/script>\n<script>\n  const sky = Starfield.create(' + json.replace(/\n/g, '\n  ') + ');\n<\/script>';
+    motionOverride.checked = !opts.respectReducedMotion;
+    motionOverrideControl.hidden = !reducedMotion || !reducedMotion.matches;
+  }
+
+  let timer, pendingPatch = {};
+  function flushPendingChanges() {
+    clearTimeout(timer);
+    if (!Object.keys(pendingPatch).length) return;
+    const patch = pendingPatch;
+    pendingPatch = {};
+    sf.update(patch);
+    sync();
+  }
+
+  inputs.forEach(i => i.addEventListener('input', () => {
+    const path = pathFor(i);
+    const v = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? SEL[path][i.value] : +i.value * (+i.dataset.scale || 1);
+    const ks = path.split('.'), last = +ks[ks.length - 1];
+    let patch;
+    if (!isNaN(last)) { const path = ks.slice(0, -1).join('.'), pending = get(pendingPatch, path), arr = (Array.isArray(pending) ? pending : get(sf.options(), path)).slice(); arr[last] = v; patch = nest(path, arr); }
+    else patch = nest(path, v);
+    const o = out(i); if (o) o.textContent = +(v / (+i.dataset.scale || 1)).toFixed(2);
+    pendingPatch = mergePatch(pendingPatch, patch);
+    clearTimeout(timer); timer = setTimeout(flushPendingChanges, 120);
+  }));
+
+  seed.addEventListener('change', () => { sf.regenerate(seed.value || 'x'); sync(); });
+  document.getElementById('btnSeed').onclick = () => { seed.value = sf.regenerate(); sync(); };
+  motionOverride.addEventListener('change', () => {
+    const respectReducedMotion = !motionOverride.checked;
+    flushPendingChanges();
+    const options = sf.options();
+    sf.destroy();
+    sf = Starfield.create({ ...options, respectReducedMotion });
+    sync();
+  });
+  if (reducedMotion) reducedMotion.addEventListener('change', sync);
+  document.getElementById('btnComet').onclick = () => sf.comet({ duration: [5000, 5000] });
+  document.getElementById('btnMeteor').onclick = () => { sf.meteor(); sf.meteor(); };
+  document.getElementById('btnTint').onclick = () => { sf.update({ nebulae: { colors: [tintA.value, tintB.value] } }); sync(); };
+  document.getElementById('btnNatural').onclick = () => { sf.update({ nebulae: { colors: null } }); sync(); };
+  document.getElementById('btnApplyBackground').onclick = () => {
+    flushPendingChanges();
+    const saveStatus = document.getElementById('saveStatus');
+    if (window.self !== window.top) {
+      window.parent.postMessage({
+        type: 'starfield:apply',
+        options: sf.options()
+      }, window.location.origin);
+      saveStatus.textContent = 'Applied to the homepage. Changes are not saved.';
+    } else {
+      saveStatus.textContent = 'Applied to the current sky. Changes are not saved.';
+    }
+    saveStatus.hidden = false;
+  };
+  document.getElementById('btnSaveBackground').onclick = () => {
+    flushPendingChanges();
+    const saveStatus = document.getElementById('saveStatus');
+    try {
+      localStorage.setItem(backgroundStorageKey, JSON.stringify({
+        options: sf.options(),
+        newSkyEveryVisit: newSkyEveryVisitInput.checked
+      }));
+      saveStatus.textContent = 'Saved for the homepage. ';
+      if (window.self === window.top) {
+        const homeLink = document.createElement('a');
+        homeLink.href = '../../';
+        homeLink.textContent = 'Return home';
+        saveStatus.appendChild(homeLink);
+      } else {
+        saveStatus.textContent = 'Saved for the homepage. The background has been updated.';
+      }
+      saveStatus.hidden = false;
+    } catch (error) {
+      console.error('Unable to save the homepage Starfield background.', error);
+      saveStatus.textContent = 'Could not save in this browser.';
+      saveStatus.hidden = false;
+    }
+  };
+  document.getElementById('btnClearSavedBackground').onclick = () => {
+    const saveStatus = document.getElementById('saveStatus');
+    try {
+      localStorage.removeItem(backgroundStorageKey);
+    } catch (error) {
+      console.error('Unable to clear the saved homepage Starfield background.', error);
+      saveStatus.textContent = 'Could not clear the saved background in this browser.';
+      saveStatus.hidden = false;
+      return;
+    }
+    clearTimeout(timer);
+    pendingPatch = {};
+    const resetSeed = String(Date.now());
+    newSkyEveryVisitInput.checked = true;
+    sf.destroy();
+    seed.value = resetSeed;
+    sf = Starfield.create({ seed: resetSeed });
+    presetSelect.value = '';
+    sync();
+    saveStatus.textContent = 'Settings reset and saved background cleared.';
+    saveStatus.hidden = false;
+  };
+
+  Object.keys(Starfield.presets).forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    presetSelect.appendChild(option);
+  });
+  presetSelect.addEventListener('change', () => {
+    if (!presetSelect.value) return;
+    const respectReducedMotion = !motionOverride.checked;
+    flushPendingChanges();
+    sf.preset(presetSelect.value);
+    if (sf.options().respectReducedMotion !== respectReducedMotion) sf.update({ respectReducedMotion });
+    sync();
+  });
+  sync();
+</script>
+</body>
+</html>

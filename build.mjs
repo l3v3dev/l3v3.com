@@ -4,6 +4,7 @@ import path from "node:path";
 
 const outputRoot = path.resolve("docs/games");
 const versionTag = randomUUID();
+const updateReferenceDate = new Date().toISOString().slice(0, 10);
 const siteUrl = "https://www.l3v3.com";
 
 const gameTitles = {
@@ -25,13 +26,12 @@ const gameTitles = {
 const staticPageMeta = {
   "docs/index.html": {
     title: "l3v3.com | l1v3 l0v3 l3v3",
-    description: "Play browser games and interactive learning games covering algebra, function graphs, physics, probability, AI and machine learning, alongside sports and logic puzzles.",
-    keywords: "browser games, educational browser games, STEM games, algebra games, function graph games, physics games, probability games, AI education games, machine learning games, logic puzzles, sports games",
+    description: "l3v3 | l1v3 l0v3 l3v3",
     url: `${siteUrl}/`
   },
   "docs/oauth/index.html": {
-    title: "l3v3 | Login",
-    description: "Learn about the l3v3 login experience and explore the site’s browser game catalog.",
+    title: "l3v3 | Games",
+    description: "Browse l3v3 prototype games across educational, action, and sports categories.",
     url: `${siteUrl}/oauth/`
   },
   "docs/privacy/index.html": {
@@ -99,6 +99,14 @@ function addVersionToResource(resource, versionTag) {
 
 function replaceVersionTagConstant(html, versionTag) {
   return html.replace(/const\s+VERSION_TAG\s*=\s*["'][^"']*["'];?/i, `const VERSION_TAG = "${versionTag}";`);
+}
+
+function replaceUpdateReferenceDate(html, referenceDate) {
+  const referenceDatePattern = /const\s+UPDATE_REFERENCE_DATE\s*=\s*["'][^"']*["'];?/i;
+  if (!referenceDatePattern.test(html)) {
+    throw new Error("Missing UPDATE_REFERENCE_DATE constant in homepage.");
+  }
+  return html.replace(referenceDatePattern, `const UPDATE_REFERENCE_DATE = "${referenceDate}";`);
 }
 
 function addVersionToHtmlReferences(html, versionTag) {
@@ -227,9 +235,12 @@ for (const htmlPath of [
 ]) {
   try {
     const html = await readFile(htmlPath, "utf8");
-    const htmlWithVersionTagConstant = replaceVersionTagConstant(html, versionTag);
-    const htmlWithVersionedReferences = addVersionToHtmlReferences(htmlWithVersionTagConstant, versionTag);
     const relativePath = path.relative(process.cwd(), htmlPath).replace(/\\/g, "/");
+    const htmlWithUpdateReferenceDate = relativePath === "docs/index.html"
+      ? replaceUpdateReferenceDate(html, updateReferenceDate)
+      : html;
+    const htmlWithVersionTagConstant = replaceVersionTagConstant(htmlWithUpdateReferenceDate, versionTag);
+    const htmlWithVersionedReferences = addVersionToHtmlReferences(htmlWithVersionTagConstant, versionTag);
     const meta = staticPageMeta[relativePath] || staticPageMeta["docs/index.html"];
     const htmlWithSeo = addSeoMetadata(htmlWithVersionedReferences, {
       title: meta.title,
