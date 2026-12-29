@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>l3v3.com | l1v3 l0v3 l3v3</title>
-  <link rel="icon" href="favicon.png?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" type="image/png">
+  <link rel="icon" href="favicon.png?v=d8534116-1b55-4276-8873-58a7da0a91ea" type="image/png">
   <style>
     :root {
       color-scheme: dark;
@@ -75,6 +75,8 @@
       display: flex;
       min-height: 40px;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 0 12px;
       border-radius: 7px;
       color: var(--text);
@@ -82,6 +84,9 @@
       text-decoration: none;
     }
     .menu-panel a:hover, .menu-panel a:focus-visible { color: var(--accent); background: rgba(196, 209, 232, .08); }
+    .menu-badge { flex: 0 0 auto; padding: 3px 6px; border: 1px solid rgba(196, 209, 232, .2); border-radius: 999px; color: var(--muted); font: 9px/1 system-ui, sans-serif; white-space: nowrap; }
+    .menu-badge-ready { border-color: rgba(242, 200, 121, .4); color: var(--accent); }
+    .menu-panel a:hover .menu-badge, .menu-panel a:focus-visible .menu-badge { border-color: rgba(242, 200, 121, .45); color: var(--accent); }
     .sky-controls-panel {
       position: fixed;
       z-index: 10;
@@ -217,6 +222,9 @@
     .about-dialog-close { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font: 24px/1 system-ui, sans-serif; cursor: pointer; }
     .about-dialog-close:hover { color: var(--text); background: rgba(196, 209, 232, .08); }
     .about-dialog p { margin: 14px 0 0; color: var(--muted); font: 13px/1.5 system-ui, sans-serif; }
+    .about-dialog-ai-trigger { min-height: 40px; margin: 16px 0 16px 0; padding: 0 13px; border: 1px solid rgba(196, 209, 232, .24); border-radius: 999px; color: var(--text); background: rgba(7, 10, 18, .82); font: 13px system-ui, sans-serif; cursor: pointer; }
+    .about-dialog-ai-trigger:hover { border-color: var(--accent); color: var(--accent); }
+    .about-dialog-ai-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .footer-links { display: inline-flex; flex-wrap: nowrap; gap: clamp(5px, .8vw, 12px); margin-left: 0; align-items: center; }
     .footer-links a { color: var(--muted); text-decoration: none; }
     .footer-links a:hover { color: var(--accent); }
@@ -274,7 +282,7 @@
 <body>
   <main>
     <header class="masthead">
-      <a class="brand" href="./?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">
+      <a class="brand" href="./?v=d8534116-1b55-4276-8873-58a7da0a91ea">
         <span class="logo">l3v3</span>
         <span class="tagline">l1v3 l0v3 l3v3</span>
       </a>
@@ -286,15 +294,12 @@
             </svg>
           </summary>
           <nav class="menu-panel" aria-label="Main navigation">
-            <!--
-            <a href="apps/nexttoken/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Next Token</a>
-            <a href="apps/mathpath3d/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Math Path</a>
-            <a href="apps/worldvoyage/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">World Voyage</a>
-            <a href="apps/codefarm/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Code || Farm</a>
-            -->
-            <a href="#ai-animation" id="openAiAnimation">AI is ...</a>
-            <a href="apps/starfield/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" id="openSkyControls">Starfield</a>
-            <a href="oauth/index.html?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Prototype Games</a>
+            <a href="apps/nexttoken/?v=d8534116-1b55-4276-8873-58a7da0a91ea"><span>Next Token</span><span class="menu-badge">Coming soon</span></a>
+            <a href="apps/mathpath3d/?v=d8534116-1b55-4276-8873-58a7da0a91ea"><span>Math Path</span><span class="menu-badge">Coming soon</span></a>
+            <a href="apps/worldvoyage/?v=d8534116-1b55-4276-8873-58a7da0a91ea"><span>World Voyage</span><span class="menu-badge menu-badge-ready">v0.1beta</span></a>
+            <a href="apps/codefarm/?v=d8534116-1b55-4276-8873-58a7da0a91ea"><span>Code || Farm</span><span class="menu-badge">Coming soon</span></a>
+            <a href="apps/starfield/?v=d8534116-1b55-4276-8873-58a7da0a91ea" id="openSkyControls"><span>Starfield</span><span class="menu-badge">Page Background</span></a>
+            <a href="oauth/index.html?v=d8534116-1b55-4276-8873-58a7da0a91ea"><span>Prototype Games</span><span class="menu-badge">Legacy</span></a>
           </nav>
         </details>
         <button class="menu-toggle" id="skyControlsToggle" type="button" aria-label="Open sky controls" aria-controls="skyControlsPanel" aria-expanded="false">
@@ -337,10 +342,6 @@
         {
           "main": "often a neural network.",
           "sub": "1943: neuron model · 1958: perceptron · 1986: backpropagation in training."
-        },
-        {
-          "main": "able to eat your lunch.",
-          "sub": "If you give it your lunch and execute the program to eat it just like any other software."
         },        
         {
           "main": "statistics, linear algebra and calculus.",
@@ -356,25 +357,25 @@
     <footer>
       © 2026 l3v3
       <div class="footer-links">
-        <a href="privacy/index.html?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Privacy</a>
-        <a href="terms/index.html?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3">Terms</a>
+        <a href="privacy/index.html?v=d8534116-1b55-4276-8873-58a7da0a91ea">Privacy</a>
+        <a href="terms/index.html?v=d8534116-1b55-4276-8873-58a7da0a91ea">Terms</a>
         <a class="social-link" href="https://x.com/L3v3Com" title="l3v3 on X" aria-label="l3v3 on X" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.77 7.74L23 22h-6.88l-5.39-7.04L4.82 22H1.7l7.3-8.33L1 2h7.05l4.86 6.41L18.9 2zM17.62 20h1.91L6.38 3H4.45l13.17 17z"/></svg>
         </a>
         <a class="social-link" href="https://www.youtube.com/@l3v3-com" title="L3V3 on YouTube" aria-label="L3V3 on YouTube" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2c-.3-1.1-1.2-2-2.3-2.2C18.5 3.5 12 3.5 12 3.5s-6.5 0-9.2.5C1.7 4.2.8 5.1.5 6.2 0 9 0 12 0 12s0 3 .5 5.8c.3 1.3 1.2 2 2.3 2.2 2.7.5 9.2.5 9.2.5s6.5 0 9.2-.5c1.1-.2 2-.9 2.3-2.2C24 15 24 12 24 12s0 3-.5 5.8zM9.8 15.8V8.2l7.2 3.8-7.2 3.8z"/></svg>
         </a>
-        <a class="social-link" href="oauth/index.html?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" title="Prototype games" aria-label="Prototype games">
+        <a class="social-link" href="oauth/index.html?v=d8534116-1b55-4276-8873-58a7da0a91ea" title="Prototype games" aria-label="Prototype games">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.4 8.5h9.2a4 4 0 0 1 3.9 3.1l.9 3.8a2 2 0 0 1-3.2 2l-2.3-1.8H8.1l-2.3 1.8a2 2 0 0 1-3.2-2l.9-3.8a4 4 0 0 1 3.9-3.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 11.5v3m-1.5-1.5h3m5.3-.5h.01m2 2h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
-        <!--
-        <a class="social-link" href="apps/worldvoyage/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" title="World Voyage" aria-label="World Voyage">
+        <a class="social-link" href="apps/worldvoyage/?v=d8534116-1b55-4276-8873-58a7da0a91ea" title="World Voyage" aria-label="World Voyage">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/>
             <path d="M3.7 9h16.6M3.7 15h16.6M12 3.5c2.2 2.3 3.3 5.1 3.3 8.5s-1.1 6.2-3.3 8.5M12 3.5C9.8 5.8 8.7 8.6 8.7 12s1.1 6.2 3.3 8.5" stroke="currentColor" stroke-width="1.2"/>
           </svg>
         </a>
-        <a class="social-link" href="apps/mathpath3d/?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" title="Math Path" aria-label="Math Path">
+        <!--
+        <a class="social-link" href="apps/mathpath3d/?v=d8534116-1b55-4276-8873-58a7da0a91ea" title="Math Path" aria-label="Math Path">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="m12 2.8 8 4.5v9.4l-8 4.5-8-4.5V7.3l8-4.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
             <path d="m4 7.3 8 4.5 8-4.5M12 11.8v9.4M7.5 14.7c1.7-4.6 3.2 3.3 5.1-1.1 1-2.2 2-3.6 4-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -395,7 +396,8 @@
       <h2 id="aboutTitle">About l3v3.com</h2>
       <button class="about-dialog-close" id="closeAboutDialog" type="button" aria-label="Close About dialog">×</button>
     </div>
-    <p>A home for l3v3 prototype games, tools, and experiments.</p>
+    <p>A home for l3v3 prototype games and experimental pages.</p>
+    <button class="about-dialog-ai-trigger" id="openAiAnimation" type="button" aria-controls="aiAnimation">AI is ...</button>
     <div class="update-forecast" id="updateForecast" role="status">
       <span>
         Next update maybe in <span id="updateDays"></span> days with
@@ -448,9 +450,9 @@
         <button class="sky-controls-close" id="closeSkyControls" type="button" aria-label="Close sky controls">×</button>
       </div>
     </div>
-    <iframe data-src="apps/starfield/?embedded=1&v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" title="Starfield background controls"></iframe>
+    <iframe data-src="apps/starfield/?embedded=1&v=d8534116-1b55-4276-8873-58a7da0a91ea" title="Starfield background controls"></iframe>
   </aside>
-  <script src="apps/starfield/starfield.min.js?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3"></script>
+  <script src="apps/starfield/starfield.min.js?v=d8534116-1b55-4276-8873-58a7da0a91ea"></script>
   <script>
     const aiAnimation = document.getElementById('aiAnimation');
     const aiAnimationMain = document.getElementById('aiAnimationMain');
@@ -460,7 +462,7 @@
     const aiAnimationNext = document.getElementById('aiAnimationNext');
     const aiAnimationPosition = document.getElementById('aiAnimationPosition');
     const closeAiAnimation = document.getElementById('closeAiAnimation');
-    const aiAnimationReturnFocus = document.querySelector('.site-menu summary');
+    const aiAnimationReturnFocus = document.getElementById('aboutToggle');
     const aiAnimationPhrases = JSON.parse(document.getElementById('aiAnimationPhrases').textContent);
     if (!Array.isArray(aiAnimationPhrases) || aiAnimationPhrases.length === 0 ||
         aiAnimationPhrases.some(phrase =>
@@ -494,8 +496,8 @@
       aiAnimationPosition.textContent = '';
       aiAnimationReturnFocus.focus();
     }
-    aiAnimationTrigger.addEventListener('click', event => {
-      event.preventDefault();
+    aiAnimationTrigger.addEventListener('click', () => {
+      aboutDialog.close();
       aiAnimation.hidden = false;
       siteMenu.open = false;
       aiAnimationIndex = 0;
@@ -622,7 +624,7 @@
     });
   </script>
   <script>
-    const UPDATE_REFERENCE_DATE = "2026-12-25";
+    const UPDATE_REFERENCE_DATE = "2026-12-27";
     const updateForecast = document.getElementById('updateForecast');
     const aboutToggle = document.getElementById('aboutToggle');
     const aboutDialog = document.getElementById('aboutDialog');

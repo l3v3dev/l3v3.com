@@ -40,6 +40,7 @@
   html[data-embedded] #panel > summary { display:none; }
   html[data-embedded] #panel > .panel-actions { display:none; }
 </style>
+<script src="../../games/analytics.js"></script>
 </head>
 <body>
 <main>
@@ -102,23 +103,6 @@
     <label>Star forming <input type="range" data-k="Z2FsYXhpZXMuaGlp" min="0" max="2" step=".1"><output></output></label>
     <label>Brightness <input type="range" data-k="Z2FsYXhpZXMuYnJpZ2h0bmVzcw==" min=".4" max="2" step=".1"><output></output></label>
     <label>Deep field <input type="range" data-k="Z2FsYXhpZXMuZGlzdGFudA==" min="0" max="200" step="5"><output></output></label>
-  </details>
-
-  <details class="g"><summary>Solar system</summary>
-    <label>Show <input type="checkbox" data-k="c29sYXJTeXN0ZW0uZW5hYmxlZA=="><span></span></label>
-    <label>Orbit lines <input type="checkbox" data-k="c29sYXJTeXN0ZW0ub3JiaXRzLnZpc2libGU="><span></span></label>
-    <label>Markers <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy52aXNpYmxl"><span></span></label>
-    <label>Marker labels <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy5sYWJlbHM="><span></span></label>
-    <label>Orbit ticks <input type="checkbox" data-k="c29sYXJTeXN0ZW0ubWFya2Vycy50aWNrcw=="><span></span></label>
-    <label>Planets <input type="range" data-k="c29sYXJTeXN0ZW0ucGxhbmV0cw==" min="1" max="8" step="1"><output></output></label>
-    <label>Trails <input type="range" data-k="c29sYXJTeXN0ZW0ub3JiaXRzLnRyYWls" min="0" max=".5" step=".02"><output></output></label>
-    <label>Speed <input type="range" data-k="c29sYXJTeXN0ZW0uc3BlZWQ=" min="0" max="6" step=".1"><output></output></label>
-    <label>Tilt <input type="range" data-k="c29sYXJTeXN0ZW0udGlsdA==" min="0" max="85" step="1"><output></output></label>
-    <label>Rotation <input type="range" data-k="c29sYXJTeXN0ZW0ucm90YXRpb24=" min="-90" max="90" step="1"><output></output></label>
-    <label>Scale <input type="range" data-k="c29sYXJTeXN0ZW0uc2NhbGU=" min=".4" max="1.5" step=".05"><output></output></label>
-    <label>Position X <input type="range" data-k="c29sYXJTeXN0ZW0ueA==" min="0" max="1" step=".01"><output></output></label>
-    <label>Position Y <input type="range" data-k="c29sYXJTeXN0ZW0ueQ==" min="0" max="1" step=".01"><output></output></label>
-    <label>Asteroid belt <input type="checkbox" data-k="c29sYXJTeXN0ZW0uYmVsdC5lbmFibGVk"><span></span></label>
   </details>
 
   <details class="g"><summary>Comets and meteors</summary>
@@ -301,7 +285,8 @@
     saveStatus.hidden = false;
   };
 
-  Object.keys(Starfield.presets).forEach(name => {
+  const hiddenPresets = new Set(['solarSystem', 'solarSystemClean', 'solarDiagram']);
+  Object.keys(Starfield.presets).filter(name => !hiddenPresets.has(name)).forEach(name => {
     const option = document.createElement('option');
     option.value = name;
     option.textContent = name;

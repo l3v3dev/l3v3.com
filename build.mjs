@@ -30,8 +30,8 @@ const staticPageMeta = {
     url: `${siteUrl}/`
   },
   "docs/oauth/index.html": {
-    title: "l3v3 | Games",
-    description: "Browse l3v3 prototype games across educational, action, and sports categories.",
+    title: "l3v3 | Apps",
+    description: "Browse l3v3 prototype apps across educational, action, and sports categories.",
     url: `${siteUrl}/oauth/`
   },
   "docs/privacy/index.html": {
@@ -51,6 +51,22 @@ async function discoverCatalogFromDirectory(outputRoot) {
   return entries
     .filter((entry) => entry.isDirectory())
     .map((entry) => ({ id: entry.name }));
+}
+
+async function discoverHtmlFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const htmlFiles = [];
+
+  for (const entry of entries) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      htmlFiles.push(...await discoverHtmlFiles(entryPath));
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) {
+      htmlFiles.push(entryPath);
+    }
+  }
+
+  return htmlFiles;
 }
 
 const catalog = await discoverCatalogFromDirectory(outputRoot);
@@ -189,12 +205,12 @@ function addSeoMetadata(html, { title, description, keywords, url, image = `${si
   return `${updated}\n${titleTag}\n${tags}`;
 }
 
-function addGoogleAnalyticsLoader(html) {
+function addGoogleAnalyticsLoader(html, analyticsSource = "../analytics.js") {
   if (/googletagmanager\.com|data-l3v3-gtag|gtag\(|G-FW4YV3KZ23|analytics\.js/.test(html)) {
     return html;
   }
 
-  const analyticsScript = `<script src="../analytics.js"></script>`;
+  const analyticsScript = `<script src="${analyticsSource}"></script>`;
   if (/<\/head>/i.test(html)) {
     return html.replace(/<\/head>/i, `${analyticsScript}\n</head>`);
   }
@@ -259,6 +275,18 @@ for (const htmlPath of [
   }
 }
 
+const appRoot = path.resolve("docs/apps");
+const appHtmlFiles = await discoverHtmlFiles(appRoot);
+const appAnalyticsSource = path.resolve("docs/games/analytics.js");
+
+for (const htmlPath of appHtmlFiles) {
+  const html = await readFile(htmlPath, "utf8");
+  const analyticsSource = path.relative(path.dirname(htmlPath), appAnalyticsSource).replace(/\\/g, "/");
+  await writeFile(htmlPath, addGoogleAnalyticsLoader(html, analyticsSource));
+}
+
+console.log(`Updated ${appHtmlFiles.length} app HTML page${appHtmlFiles.length === 1 ? "" : "s"} with Google Analytics.`);
+
 for (const game of catalog) {
   if (!/^[a-z0-9-]+$/.test(game.id)) throw new Error(`Invalid game id: ${game.id}`);
 
@@ -322,3 +350,8 @@ for (const game of catalog) {
 }
 
 console.log(`Updated ${catalog.length} game${catalog.length === 1 ? "" : "s"} using docs HTML in place with version tag ${versionTag}.`);
+
+/*
+<style>#back-to-home{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}#back-to-home:hover{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);box-shadow:0 3px 10px rgba(0,0,0,.35)}#back-to-home svg{width:18px;height:18px;display:block}</style>
+<a id="back-to-home" href="../../index.html?v=6800c7c6-d648-4dd7-85ee-2fb9c4db4fc3" title="Back to Home" aria-label="Back to Home" style="position: fixed; top: 8px; left: 8px; z-index: 2147483647; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #aab4ad; background: transparent; border: 0; text-decoration: none; box-shadow: none; pointer-events: auto; touch-action: manipulation; isolation: isolate;"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8M5.5 9.5V21h13V9.5M9.5 21v-6h5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+*/
