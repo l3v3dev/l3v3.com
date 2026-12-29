@@ -1,11 +1,32 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import path from "node:path";
 
 const outputRoot = path.resolve("docs/games");
-const versionTag = randomUUID();
 const updateReferenceDate = new Date().toISOString().slice(0, 10);
 const siteUrl = "https://www.l3v3.com";
+const execFileAsync = promisify(execFile);
+const versionTagCache = new Map();
+
+async function getVersionTag(filePath) {
+  const normalizedPath = path.normalize(filePath);
+  if (versionTagCache.has(normalizedPath)) {
+    return versionTagCache.get(normalizedPath);
+  }
+
+  const relativePath = path.relative(process.cwd(), normalizedPath).replace(/\\/g, "/");
+  const { stdout } = await execFileAsync("git", [
+    "log",
+    "-1",
+    "--format=%H",
+    "--",
+    relativePath
+  ]);
+  const versionTag = stdout.trim();
+  versionTagCache.set(normalizedPath, versionTag);
+  return versionTag;
+}
 
 const gameTitles = {
   "cricket-batting": "Cricket | Chase the score",
@@ -192,6 +213,7 @@ function addSeoMetadata(html, { title, description, keywords, url, image = `${si
 
   const managedMetadataPattern = /(?:\s*<meta\s+(?:(?:name|property)="(?:description|keywords|robots|og:type|og:site_name|og:title|og:description|og:url|og:image|twitter:card|twitter:title|twitter:description|twitter:image)"[^>]*>)|\s*<link\s+rel="canonical"[^>]*>|\s*<script\s+type="application\/ld\+json"\s+data-l3v3-seo>[\s\S]*?<\/script>)\s*/gi;
   let updated = html.replace(managedMetadataPattern, "");
+  const hasTitle = /<title\s*>.*?<\/title>/i.test(updated);
   if (/<title\s*>.*?<\/title>/i.test(updated)) {
     updated = updated.replace(/<title\s*>.*?<\/title>/i, titleTag);
   } else if (/<\/head>/i.test(updated)) {
@@ -202,7 +224,7 @@ function addSeoMetadata(html, { title, description, keywords, url, image = `${si
     return updated.replace(/<\/head>/i, `  ${tags}\n</head>`);
   }
 
-  return `${updated}\n${titleTag}\n${tags}`;
+  return `${updated}${hasTitle ? "" : `\n${titleTag}`}\n${tags}`;
 }
 
 function addGoogleAnalyticsLoader(html, analyticsSource = "../analytics.js") {
@@ -252,6 +274,7 @@ for (const htmlPath of [
   try {
     const html = await readFile(htmlPath, "utf8");
     const relativePath = path.relative(process.cwd(), htmlPath).replace(/\\/g, "/");
+    const versionTag = await getVersionTag(htmlPath);
     const htmlWithUpdateReferenceDate = relativePath === "docs/index.html"
       ? replaceUpdateReferenceDate(html, updateReferenceDate)
       : html;
@@ -277,15 +300,25 @@ for (const htmlPath of [
 
 const appRoot = path.resolve("docs/apps");
 const appHtmlFiles = await discoverHtmlFiles(appRoot);
+const analyticsExcludedApps = new Set(["chores"]);
+const appHtmlFilesToUpdate = appHtmlFiles.filter((htmlPath) => {
+  const relativePath = path.relative(appRoot, htmlPath).replace(/\\/g, "/");
+  return ![...analyticsExcludedApps].some((appPath) =>
+    relativePath === `${appPath}/index.html` ||
+    relativePath.startsWith(`${appPath}/`)
+  );
+});
 const appAnalyticsSource = path.resolve("docs/games/analytics.js");
 
-for (const htmlPath of appHtmlFiles) {
+for (const htmlPath of appHtmlFilesToUpdate) {
   const html = await readFile(htmlPath, "utf8");
+  const versionTag = await getVersionTag(htmlPath);
   const analyticsSource = path.relative(path.dirname(htmlPath), appAnalyticsSource).replace(/\\/g, "/");
-  await writeFile(htmlPath, addGoogleAnalyticsLoader(html, analyticsSource));
+  const htmlWithAnalytics = addGoogleAnalyticsLoader(html, analyticsSource);
+  await writeFile(htmlPath, addVersionToHtmlReferences(htmlWithAnalytics, versionTag));
 }
 
-console.log(`Updated ${appHtmlFiles.length} app HTML page${appHtmlFiles.length === 1 ? "" : "s"} with Google Analytics.`);
+console.log(`Updated ${appHtmlFilesToUpdate.length} app HTML page${appHtmlFilesToUpdate.length === 1 ? "" : "s"} with Google Analytics.`);
 
 for (const game of catalog) {
   if (!/^[a-z0-9-]+$/.test(game.id)) throw new Error(`Invalid game id: ${game.id}`);
@@ -304,6 +337,7 @@ for (const game of catalog) {
   }
 
   const html = await readFile(htmlPath, "utf8");
+  const versionTag = await getVersionTag(htmlPath);
   const htmlWithAnalytics = addGoogleAnalyticsLoader(html);
   const htmlWithConsentGate = addConsentControlledGameLoader(htmlWithAnalytics);
   const htmlWithHomeIcon = addBackToHomeIcon(htmlWithConsentGate);
@@ -349,7 +383,7 @@ for (const game of catalog) {
   await writeFile(htmlPath, htmlWithSeo);
 }
 
-console.log(`Updated ${catalog.length} game${catalog.length === 1 ? "" : "s"} using docs HTML in place with version tag ${versionTag}.`);
+console.log(`Updated ${catalog.length} game${catalog.length === 1 ? "" : "s"} using docs HTML in place with Git-derived version tags.`);
 
 /*
 <style>#back-to-home{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}#back-to-home:hover{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);box-shadow:0 3px 10px rgba(0,0,0,.35)}#back-to-home svg{width:18px;height:18px;display:block}</style>

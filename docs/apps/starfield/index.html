@@ -40,7 +40,7 @@
   html[data-embedded] #panel > summary { display:none; }
   html[data-embedded] #panel > .panel-actions { display:none; }
 </style>
-<script src="../../games/analytics.js"></script>
+<script src="../../games/analytics.js?v=41ffcb9ce9e777c7d49505415dc8c9dbe46d1446"></script>
 </head>
 <body>
 <main>
@@ -115,7 +115,7 @@
   </details>
 </details>
 
-<script src="starfield.min.js"></script>
+<script src="starfield.min.js?v=41ffcb9ce9e777c7d49505415dc8c9dbe46d1446"></script>
 <script>
   const backgroundStorageKey = 'l3v3.starfield.background.v1';
   const seed = document.getElementById('seed');
@@ -182,7 +182,7 @@
     });
     const d = diff(opts, DEF) || {};
     const json = JSON.stringify(d, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, x) => '[' + x.replace(/\s*\n\s*/g, ' ') + ']');
-    codeEl.textContent = '<script src="starfield.min.js"><\/script>\n<script>\n  const sky = Starfield.create(' + json.replace(/\n/g, '\n  ') + ');\n<\/script>';
+    codeEl.textContent = '<script src="starfield.min.js?v=41ffcb9ce9e777c7d49505415dc8c9dbe46d1446"><\/script>\n<script>\n  const sky = Starfield.create(' + json.replace(/\n/g, '\n  ') + ');\n<\/script>';
     motionOverride.checked = !opts.respectReducedMotion;
     motionOverrideControl.hidden = !reducedMotion || !reducedMotion.matches;
   }
@@ -249,7 +249,7 @@
       saveStatus.textContent = 'Saved for the homepage. ';
       if (window.self === window.top) {
         const homeLink = document.createElement('a');
-        homeLink.href = '../../';
+        homeLink.href='../../?v=41ffcb9ce9e777c7d49505415dc8c9dbe46d1446';
         homeLink.textContent = 'Return home';
         saveStatus.appendChild(homeLink);
       } else {
